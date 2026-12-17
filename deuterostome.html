@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Deuterostome</title>
+<style>
+@font-face {
+  font-family: "mincho";
+  src: url("fonts/Shippori_Mincho_B1/ShipporiMinchoB1-Medium.ttf") format("truetype");
+  font-weight: 400;
+}
+:root {
+  --bg: #ffffff;
+  --ink: rgba(134, 134, 134, 0.85);
+  --muted: rgba(0,0,0,.42);
+  --faint: rgba(0,0,0,.15);
+  --pad: 1rem;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #000000; --ink: rgba(255,255,255,.88); --muted: rgba(255,255,255,.45); --faint: rgba(255,255,255,.14); }
+}
+*, *::before, *::after { box-sizing: inherit; }
+body {
+  margin: 0; padding: var(--pad); background: var(--bg); color: var(--ink);
+  font: 400 15px/1.3 "mincho", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+.wrap { max-width: 60rem; margin: 0 auto; }
+.top { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-bottom: .8rem; border-bottom: 1px solid var(--faint); }
+.muted { color: var(--muted); }
+
+/* ---------- Viewer ---------- */
+.viewer { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1rem; margin-top: 1.5rem; }
+.stage { height: min(70vh, 56rem); display: flex; align-items: center; justify-content: center; }
+.stage img { max-width: 100%; max-height: 100%; display: block; object-fit: contain; }
+.arrow { font-size: 2rem; line-height: 1; padding: .4rem .6rem; }
+.arrow:disabled { opacity: .25; cursor: default; }
+
+/* ---------- Thumbnails ---------- */
+.thumbs { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; margin-top: 1.5rem; }
+.thumbs button { width: 3.2rem; height: 3.2rem; background: var(--faint); opacity: .6; }
+.thumbs button:hover { opacity: 1; }
+.thumbs button[aria-current="true"] { opacity: 1; outline: 2px solid var(--ink); outline-offset: 2px; }
+.thumbs img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+@media (max-width: 600px) {
+  .viewer { grid-template-columns: 1fr 1fr; }
+  .stage { grid-column: 1 / -1; grid-row: 1; height: 60vh; }
+  #prev { justify-self: start; }
+  #next { justify-self: end; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a href="index.html">← Back</a>
+    <span>DEUTEROSTOME</span>
+    <span class="muted" id="count"></span>
+  </div>
+
+  <div class="viewer">
+    <button class="arrow" id="prev" type="button" aria-label="Previous page">←</button>
+    <div class="stage"><img id="page" alt=""></div>
+    <button class="arrow" id="next" type="button" aria-label="Next page">→</button>
+  </div>
+
+  <div class="thumbs" id="thumbs" role="group" aria-label="Pages"></div>
+</div>
+
+<script>
+/* =========================================================
+   Pages: images/deuterostome/01.jpg ... 33.jpg
+   Change FOLDER / EXT / COUNT / PAD to match your files.
+   For other filenames, replace `pages` with your own list:
+     const pages = ["images/a.jpg", "images/b.jpg", ...];
+   ========================================================= */
+const COUNT = 33, FOLDER = "images/deuterostome/", EXT = ".jpg", PAD = 2;
+const pages = Array.from({ length: COUNT }, (_, i) => FOLDER + String(i + 1).padStart(PAD, "0") + EXT);
+
+const pageImg = document.getElementById("page");
+const countEl = document.getElementById("count");
+const prev = document.getElementById("prev"), next = document.getElementById("next");
+const thumbsEl = document.getElementById("thumbs");
+let current = 0;
+
+thumbsEl.innerHTML = pages.map((src, i) =>
+  `<button type="button" data-i="${i}" aria-label="Page ${i + 1}"><img src="${src}" alt="" loading="lazy"></button>`
+).join("");
+const thumbBtns = [...thumbsEl.querySelectorAll("button")];
+
+function show(i, updateHash = true) {
+  current = Math.max(0, Math.min(pages.length - 1, i));
+  pageImg.src = pages[current];
+  pageImg.alt = `Page ${current + 1}`;
+  countEl.textContent = `${current + 1} / ${pages.length}`;
+  prev.disabled = current === 0;
+  next.disabled = current === pages.length - 1;
+  thumbBtns.forEach((b, k) => b.setAttribute("aria-current", k === current));
+  [current - 1, current + 1].forEach(k => { if (pages[k]) new Image().src = pages[k]; });   // preload neighbors
+  if (updateHash) history.replaceState(null, "", "#" + (current + 1));
+}
+
+prev.onclick = () => show(current - 1);
+next.onclick = () => show(current + 1);
+thumbsEl.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (b) show(Number(b.dataset.i));
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowLeft") show(current - 1);
+  if (e.key === "ArrowRight") show(current + 1);
+});
+
+const start = parseInt(location.hash.slice(1), 10);
+show(Number.isFinite(start) ? start - 1 : 0, false);
+</script>
+</body>
+</html>

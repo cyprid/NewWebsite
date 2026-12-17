@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your Name</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hina+Mincho&family=Shippori+Mincho+B1&display=swap" rel="stylesheet">
+<style>
+  @font-face {
+  font-family: "mincho";
+  src: url("fonts/Shippori_Mincho_B1/ShipporiMinchoB1-Medium.ttf") format("truetype");
+  font-weight: 400;
+}
+:root {
+  --bg: #ffffff;
+  --ink: rgba(134, 134, 134, 0.85);
+  --muted: rgba(0,0,0,.42);
+  --faint: rgba(0,0,0,.15);
+  --chip-on: #1a1a1a;
+  --chip-on-ink: #ffffff;
+  --pad: 1rem;
+  --col: 60rem;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #000000; --ink: rgba(255,255,255,.88); --muted: rgba(255,255,255,.45);
+    --faint: rgba(255,255,255,.14); --chip-on: #f2f2f2; --chip-on-ink: #161616;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161616; --ink: rgba(255,255,255,.88); --muted: rgba(255,255,255,.45);
+  --faint: rgba(255,255,255,.14); --chip-on: #f2f2f2; --chip-on-ink: #161616;
+}
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+*, *::before, *::after { box-sizing: inherit; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 400 15px/1.3 "mincho", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+a:active, button:active { opacity: .7; }
+hr { border: 0; height: 1px; background: var(--faint); margin: .8em 0; }
+.muted { color: var(--muted); }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.linkbtn { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+
+/* ---------- About: top of page ---------- */
+.about {
+  padding: var(--pad);
+  border-bottom: 1px solid var(--faint);
+  display: grid; grid-template-columns: 1fr 10rem; column-gap: 2rem; align-items: start;
+}
+.about-text { max-width: 60ch; justify-self: start; text-align: left; }
+.about .portrait { justify-self: end; margin-left: auto; }
+.works { width: 100%; padding: var(--pad); }
+
+/* ---------- Centered column ---------- */
+.gallery-buttons, .work-section { max-width: var(--col); margin-left: auto; margin-right: auto; }
+
+/* ---------- Image buttons = category filters (hover swap) ---------- */
+.gallery-buttons {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;
+  margin-top: 1rem; margin-bottom: 3rem;
+}
+.image-button {
+  font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer;
+}
+.image-label-wrapper { display: flex; flex-direction: column; align-items: center; gap: .6em; text-align: center; }
+.image-label-wrapper .label {
+  color: var(--muted); border: 1px solid var(--faint); border-radius: 0%; padding: .28em .8em;
+}
+.image-label-wrapper .label sup { font-size: .72em; margin-left: .15em; opacity: .7; }
+.image-button:hover .label { color: var(--ink); border-color: var(--muted); }
+.image-button[aria-pressed="true"] .label { background: var(--chip-on); color: var(--chip-on-ink); border-color: var(--chip-on); }
+.image-label-wrapper img { display: block; width: 100%; height: auto; }
+
+/* ---------- Header row ---------- */
+.row { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+
+/* ---------- Project entries ---------- */
+.project {
+  display: grid; grid-template-columns: 5fr 5fr 2fr; column-gap: 1rem;
+  padding: .8em 0; border-top: 1px solid var(--faint);
+}
+.project[hidden] { display: none; }
+.thumb { display: block; width: 100%; align-self: start; overflow: hidden; background: var(--faint); border: 0; padding: 0; cursor: pointer; }
+.thumb img { width: 100%; height: auto; display: block; }
+.thumb .art { width: 100%; aspect-ratio: 3 / 2; display: block; }
+.title { margin: 0; font: inherit; }
+.role { margin: 0 0 1.2em; }
+.desc { margin: 0 0 1.2em; max-width: 46ch; }
+.toggle .sign { display: inline-block; width: 1ch; }
+.project.open .toggle .sign { transform: rotate(45deg); }
+.empty { padding: 3rem 0; color: var(--muted); }
+
+/* ---------- Expanded "read more" panel ---------- */
+.more { grid-column: 1 / -1; display: none; }
+.project.open .more { display: block; }
+.more-body {
+  display: grid; grid-template-columns: 5fr 5fr 2fr; column-gap: 1rem;
+  padding-top: 1.6rem;
+}
+.more-text p { margin: 0 0 1.2em; max-width: 60ch; }
+.meta { margin: 0 0 1.6em; display: grid; grid-template-columns: auto 1fr; gap: .25em 1.2em; font-size: 13px; }
+.meta dt { color: var(--muted); }
+.meta dd { margin: 0; }
+.gallery {
+  grid-column: 1 / -1;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 1rem; margin: .8rem 0 0;
+}
+.gallery.lead { grid-column: 1 / 2; grid-template-columns: 1fr; margin: 0; }
+.gallery figure { margin: 0; }
+.gallery button { display: block; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; border: 0; padding: 0; background: var(--faint); cursor: zoom-in; }
+.gallery img, .gallery .art { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gallery figcaption { font-size: 12px; color: var(--muted); margin-top: .45em; }
+.close-row { grid-column: 1 / -1; display: flex; justify-content: space-between; padding: 1.2rem 0 .4rem; }
+
+/* ---------- Lightbox ---------- */
+.lightbox {
+  position: fixed; inset: 0; z-index: 50; background: var(--bg);
+  display: none; grid-template-rows: 1fr auto; padding: calc(3rem + env(safe-area-inset-top, 0px)) 3rem calc(1.2rem + env(safe-area-inset-bottom, 0px));
+}
+.lightbox.show { display: grid; }
+.lightbox .stage { min-height: 0; display: flex; align-items: center; justify-content: center; }
+.lightbox img, .lightbox .art { max-width: 100%; max-height: 100%; width: auto; height: 100%; aspect-ratio: 4/3; object-fit: contain; }
+.lightbox img { height: auto; aspect-ratio: auto; }
+.lightbox .bar { display: flex; justify-content: space-between; gap: 1rem; padding-top: 1rem; font-size: 13px; }
+.lightbox .nav { display: flex; gap: 1.2rem; }
+.lightbox .x { position: absolute; top: calc(1rem + env(safe-area-inset-top, 0px)); right: 1rem; }
+
+/* ---------- About content ---------- */
+.links { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; margin: 0 0 1.5rem; }
+.bio p { margin: 0 0 1.2em; }
+.portrait { width: 100%; height: auto; display: block; }
+.foot { margin: 0; padding: 0 var(--pad) var(--pad); font-size: 12px; }
+
+/* ---------- Mobile ---------- */
+@media (max-width: 800px) {
+  .about { grid-template-columns: 1fr; row-gap: 1rem; }
+  .about .long { display: none; }
+  .portrait { max-width: 10rem; }
+  .about .portrait { justify-self: end; }
+  .gallery-buttons { grid-template-columns: repeat(2, 1fr); }
+  .project, .more-body { grid-template-columns: 1fr; row-gap: .7rem; }
+  .gallery.lead { grid-column: 1 / -1; }
+  .lightbox { padding-left: 1rem; padding-right: 1rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============ TOP: about ============ -->
+<header class="about">
+  <div class="about-text">
+    <div class="links muted">
+      <a href="mailto:sablebellew@gmail.com">email ↗</a>
+      <a href="#" target="_blank" rel="noopener">link ↗</a>
+      <a href="#" target="_blank" rel="noopener">link ↗</a>
+    </div>
+    <div class="bio">
+      <p>S. W. Bellew is a goldsmith, illustrator, and designer working in New York City. </p>
+      <p class="long">My practice cycles between making, drawing and research.</p>
+      <p class="muted long">"BFA in Illustration and Jewelry + Metalsmithing from Rhode Island School of Design, 2024"</p>
+    </div>
+  </div>
+<img class="portrait" src="images/portrait.jpg" alt="Portrait of S. W. Bellew">
+</header>
+
+<!-- ============ WORKS ============ -->
+<main class="works">
+
+  <!-- Image buttons: these are the category filters.
+       data-filter: "all" or a key from CATEGORIES (a, b, c).
+       Title and count are filled in by the script.
+       Hover swaps the image to data-hover. -->
+  <div class="gallery-buttons" id="filters" role="group" aria-label="Filter projects by category">
+    <button type="button" class="image-button" data-filter="all" aria-pressed="false">
+      <span class="image-label-wrapper">
+        <span class="label"><span class="name"></span><sup></sup></span>
+        <img
+          src="images/4star22.png"
+          alt=""
+          data-default="images/4star22.png"
+          data-hover="images/4star11.png"
+        />
+      </span>
+    </button>
+
+    <button type="button" class="image-button" data-filter="a" aria-pressed="false">
+      <span class="image-label-wrapper">
+        <span class="label"><span class="name"></span><sup></sup></span>
+        <img
+          src="images/4wrench11.png"
+          alt=""
+          data-default="images/4wrench11.png"
+          data-hover="images/4wrench22.png"
+        />
+      </span>
+    </button>
+
+    <button type="button" class="image-button" data-filter="b" aria-pressed="false">
+      <span class="image-label-wrapper">
+        <span class="label"><span class="name"></span><sup></sup></span>
+        <img
+          src="images/4vice11.png"
+          alt=""
+          data-default="images/4vice11.png"
+          data-hover="images/4vice22.png"
+        />
+      </span>
+    </button>
+
+    <button type="button" class="image-button" data-filter="c" aria-pressed="false">
+      <span class="image-label-wrapper">
+        <span class="label"><span class="name"></span><sup></sup></span>
+        <img
+          src="images/4bucket11.png"
+          alt=""
+          data-default="images/4bucket11.png"
+          data-hover="images/4bucket22.png"
+        />
+      </span>
+    </button>
+  </div>
+
+  <!-- Work list, centered -->
+  <div class="work-section">
+    <div class="row head">
+      <span>WORK</span>
+    </div>
+    <hr>
+    <div id="list"></div>
+  </div>
+</main>
+
+<p class="foot muted">© <span id="year"></span> Name</p>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer">
+  <button class="linkbtn x" id="lbClose">Close ✕</button>
+  <div class="stage" id="lbStage"></div>
+  <div class="bar"><span id="lbCaption" class="muted"></span><span class="nav"><button class="linkbtn" id="lbPrev">← Prev</button><span id="lbCount" class="muted"></span><button class="linkbtn" id="lbNext">Next →</button></span></div>
+</div>
+
+<script>
+/* =========================================================
+   EDIT YOUR PROJECTS HERE
+
+   title, role, desc   → shown in the list
+   category            → one or more keys from CATEGORIES
+   image               → cover image URL ("" = generated placeholder)
+   more.details        → small facts table (any labels you like)
+   more.text           → paragraphs shown when "Read more" is opened
+   more.images         → gallery: { src: "url", caption: "..." }
+                          (src "" = placeholder). Click any image to enlarge.
+   ========================================================= */
+const CATEGORIES = {
+  a: { label: "Objects" },
+  b: { label: "Images" },
+  c: { label: "Research" }
+};
+
+const PROJECTS = [
+
+  { title: "Stick Brooch", role: "2026", category: ["a"], image: "images/2stick1.jpg",
+    desc: "Brooch designed to hold a stick.",
+    more: {
+      details: { Year: "2026"},
+      text: [ "This work comes from simultaneous egotism and humility. It is almost insulting to attempt to replicate natural forms im metal and stone, yet there is also a desire to submit these 'gifts of nature' to our scrutiny."],
+      images: [ { src: "images/2stick4.JPG",  }, { src: "images/2stick7.jpg", caption: "" },{ src: "images/broochshaped.jpg",  }, { src: "images/2wire2.png", },{ src: "images/2stick2.jpg",} ]
+    } },
+      { title: "Leaf series", role: "2026", category: ["a"], image: "images/2leaf1.jpg",
+    desc: "Works designed to hold leaves.",
+    more: {
+      details: { Year: "2026", Medium: "—" },
+      text: [ "Two threaded nuts and bults are able to slide freely across the brooch, allowing for use with leaves of vastly varying sizes." ],
+      images: [ { src: "images/2leaf5.jpg" }, { src: "images/2leaf7.jpg", caption: "On the body" }, { src: "images/2leafstud3.jpg", caption: "Studs fabricated entirely from scratch, designed to hold leaves very near to the ear without touching it." } ]
+    } },
+  { title: "Poetry book Illustration", role: "2024", category: ["b"], image: "images/1.3.jpg",
+    desc: "Uncertain Girls in Uncertain Times, Published by Red Hen Press.",
+    more: {
+      details: { Year: "2025"},
+      images: [ { src: "images/1.2.jpg", }, { src: "images/1.jpg", }, { src: "images/1ug9.jpg", }, { src: "images/1ug8.jpg", }, { src: "images/1UG1.jpg", }, { src: "images/1UG7.jpg", }, { src: "images/1UG5.jpg", }, { src: "images/1UG3.jpg", }, { src: "images/1UG4.jpg", }, { src: "images/1ug6.jpg", }, { src: "images/1pencil3.jpg", }, ]
+    } },
+    { title: "Husks", role: "2022-2024", category: ["a"], image: "images/2hollow1.jpg",
+    desc: "Metalwork derived from husk forms of insects and plants",
+    more: {
+      text: [ "Dried leaves, seed pods and discarded exoskeletal molt carry forms well attuned to the natural properties of metal." ],
+      images: [ { src: "images/2brooch5.jpg", caption: "Caption" }, { src: "images/2earring1.jpg", caption: "Husk Earrings" }, { src: "images/2hollow2.jpg", caption: "Seed Pod Vessel" }, { src: "images/2hollow4.jpg", caption: "Dessicated pod cuff" }, { src: "images/2brooch7.jpg", caption: "Scarred Heart Brooch" }, { src: "images/2fly2.jpg", caption: "1:1 Robber Fly in 18k Green Gold." }, { src: "images/2hollow3.jpg", caption: "Strange Leaf" }, { src: "images/2brooch2.jpg", caption: "Fossil Flex Brooch" }, { src: "images/2brooch4.jpg", caption: "Creature Digests Poisolous Flower Brooch" },]
+    } },
+  { title: "Virus Lamp", role: "2026", category: ["b, c"], image: "images/1lamp4.png",
+    desc: "Lamp made in a world of deep waters and white skies",
+    more: {
+      details: { Year: "2026",},
+      text: [ "Text." ],
+      images: [ { src: "images/1lamp6.png" },  { src: "images/1lamp5.png", caption: "Vellum shade, adjustable legs." } ]
+    } },
+{ title: "Production Jewelry", role: "2026", category: ["a"], image: "images/2stud2.jpg",
+    desc: "Studs designed with sympathy to the shape of the ear",
+    more: {
+      details: { Year: "—",},
+      text: [ "Text." ],
+      images: [ { src: "images/2stud3.jpg", caption: "Studs shaped as dried flowers." }, { src: "images/2stud5.jpg"}, { src: "images/2stud6.jpg" }, { src: "images/2studs1.jpg" },{ src: "images/2earring4.jpg", caption: "shell earrings" }, { src: "images/2cast1.jpg", caption: "Shell of inner ear" }, { src: "images/2cast3.jpg", caption: "Vetulicolia, Cambrian stem chordate, cast in bronze." }, ]
+    } },
+    { title: "Deuterostome", role: "2024", category: ["c"], image: "images/3d1.jpg",
+    href: "deuterostome.html",
+    desc: "Graphic novel", }
+    
+];
+
+/* ---------- helpers ---------- */
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+function placeholderArt(seed) {
+  let h = 0; for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const r = n => { h = (h * 1103515245 + 12345) >>> 0; return (h % 1000) / 1000 * n; };
+  const hue = r(360), hue2 = (hue + 40 + r(80)) % 360;
+  return `radial-gradient(circle at ${r(100)}% ${r(100)}%, hsl(${hue} 55% 62%) 0 ${18 + r(20)}%, transparent ${30 + r(20)}%),
+          radial-gradient(circle at ${r(100)}% ${r(100)}%, hsl(${hue2} 45% 45%) 0 ${10 + r(15)}%, transparent ${25 + r(15)}%),
+          linear-gradient(${r(180)}deg, hsl(${hue} 30% 88%), hsl(${hue2} 35% 72%))`;
+}
+const media = (src, seed, alt = "") => src
+  ? `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy">`
+  : `<div class="art" role="img" aria-label="${esc(alt)}" style="background:${placeholderArt(seed)}"></div>`;
+
+/* ---------- render ---------- */
+const list = document.getElementById("list");
+const filtersEl = document.getElementById("filters");
+
+list.innerHTML = PROJECTS.map((p, i) => {
+  const id = slug(p.title);
+  const m = p.more || {};
+  const imgs = m.images || [];
+  const details = Object.entries(m.details || {});
+  const galleryItem = (im, j) => `
+    <figure>
+      <button type="button" data-lb="${i}:${j}" aria-label="Enlarge ${esc(im.caption || "image")}">${media(im.src, p.title + j, im.caption)}</button>
+      ${im.caption ? `<figcaption>${esc(im.caption)}</figcaption>` : ""}
+    </figure>`;
+  return `
+  <article class="project" id="${id}" data-cats="${p.category.join(" ")}">
+    ${p.href
+  ? `<a class="thumb" href="${esc(p.href)}" aria-label="Open ${esc(p.title)}">${media(p.image, p.title)}</a>`
+  : `<button class="thumb" type="button" data-toggle aria-label="Open ${esc(p.title)}">${media(p.image, p.title)}</button>`}
+    <div>
+      <h2 class="title">${p.href ? `<a href="${esc(p.href)}">${esc(p.title)}</a>` : esc(p.title)}</h2>
+      <p class="role">${esc(p.role)}</p>
+      <p class="desc muted">${esc(p.desc)}</p>
+      ${p.more ? `<button class="linkbtn toggle" type="button" data-toggle aria-expanded="false" aria-controls="${id}-more"><span class="label">Read more</span> <span class="sign">+</span></button>` : ""}
+    </div>
+    <div></div>
+    ${p.more ? `
+    <div class="more" id="${id}-more" inert>
+      <div class="more-body">
+        ${imgs.length ? `<div class="gallery lead">${galleryItem(imgs[0], 0)}</div>` : "<div></div>"}
+        <div class="more-text">
+          ${details.length ? `<dl class="meta">${details.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>` : ""}
+          ${(m.text || []).map(t => `<p>${esc(t)}</p>`).join("")}
+        </div>
+        <div></div>
+        ${imgs.length > 1 ? `<div class="gallery">${imgs.slice(1).map((im, k) => galleryItem(im, k + 1)).join("")}</div>` : ""}
+        <div class="close-row muted"><span>${imgs.length} image${imgs.length === 1 ? "" : "s"}</span><button class="linkbtn" type="button" data-toggle>Close ↑</button></div>
+      </div>
+    </div>` : ""}
+  </article>`;
+}).join("") + `<p class="empty" id="empty" hidden>No projects in this category yet.</p>`;
+
+/* ---------- expand / collapse ---------- */
+function setOpen(article, open, scroll) {
+  const more = article.querySelector(".more"); if (!more) return;
+  article.classList.toggle("open", open);
+  more.inert = !open;
+  const t = article.querySelector(".toggle");
+  t.setAttribute("aria-expanded", open);
+  t.querySelector(".label").textContent = open ? "Close" : "Read more";
+  if (scroll) article.scrollIntoView({ behavior: "auto", block: "start" });
+}
+list.addEventListener("click", e => {
+  const lb = e.target.closest("[data-lb]");
+  if (lb) { const [p, j] = lb.dataset.lb.split(":").map(Number); openLightbox(p, j); return; }
+  const tg = e.target.closest("[data-toggle]"); if (!tg) return;
+  const article = tg.closest(".project");
+  const open = !article.classList.contains("open");
+  setOpen(article, open, !open);
+  history.replaceState(null, "", open ? "#" + article.id : location.pathname + (currentFilter !== "all" ? "#" + currentFilter : ""));
+});
+
+/* ---------- filters (the image buttons) ---------- */
+const count = key => key === "all" ? PROJECTS.length : PROJECTS.filter(p => p.category.includes(key)).length;
+const keys = ["all", ...Object.keys(CATEGORIES)];
+let currentFilter = "all";
+const filterBtns = [...filtersEl.querySelectorAll(".image-button")];
+filterBtns.forEach(b => {
+  const k = b.dataset.filter;
+  b.querySelector(".name").textContent = k === "all" ? "All" : (CATEGORIES[k]?.label || k);
+  b.querySelector("sup").textContent = count(k);
+});
+
+function applyFilter(key) {
+  if (!keys.includes(key)) key = "all";
+  currentFilter = key;
+  filterBtns.forEach(b => b.setAttribute("aria-pressed", b.dataset.filter === key));
+  let shown = 0;
+  list.querySelectorAll(".project").forEach(el => {
+    const match = key === "all" || el.dataset.cats.split(" ").includes(key);
+    el.hidden = !match;
+    el.style.borderTopColor = "";
+    if (match) shown++;
+  });
+  const first = list.querySelector(".project:not([hidden])");
+  if (first) first.style.borderTopColor = "transparent";
+  document.getElementById("empty").hidden = shown > 0;
+}
+filtersEl.addEventListener("click", e => {
+  const b = e.target.closest(".image-button"); if (!b) return;
+  history.replaceState(null, "", b.dataset.filter === "all" ? location.pathname : "#" + b.dataset.filter);
+  applyFilter(b.dataset.filter);
+});
+
+/* ---------- lightbox ---------- */
+const lb = document.getElementById("lightbox"), lbStage = document.getElementById("lbStage");
+let lbP = 0, lbI = 0, lastFocus = null;
+function drawLightbox() {
+  const p = PROJECTS[lbP], imgs = p.more.images, im = imgs[lbI];
+  lbStage.innerHTML = media(im.src, p.title + lbI, im.caption);
+  document.getElementById("lbCaption").textContent = `${p.title}${im.caption ? " — " + im.caption : ""}`;
+  document.getElementById("lbCount").textContent = `${lbI + 1} / ${imgs.length}`;
+}
+function openLightbox(p, i) { lastFocus = document.activeElement; lbP = p; lbI = i; drawLightbox(); lb.classList.add("show"); document.getElementById("lbClose").focus(); }
+function closeLightbox() { lb.classList.remove("show"); lastFocus?.focus(); }
+const step = d => { const n = PROJECTS[lbP].more.images.length; lbI = (lbI + d + n) % n; drawLightbox(); };
+document.getElementById("lbClose").onclick = closeLightbox;
+document.getElementById("lbPrev").onclick = () => step(-1);
+document.getElementById("lbNext").onclick = () => step(1);
+lbStage.addEventListener("click", closeLightbox);
+document.addEventListener("keydown", e => {
+  if (!lb.classList.contains("show")) return;
+  if (e.key === "Escape") closeLightbox();
+  if (e.key === "ArrowRight") step(1);
+  if (e.key === "ArrowLeft") step(-1);
+});
+
+/* ---------- deep links: #a filters, #title opens a project ---------- */
+const hash = decodeURIComponent(location.hash.slice(1));
+const target = hash && document.getElementById(hash);
+if (target && target.classList.contains("project")) { applyFilter("all"); setOpen(target, true, true); }
+else applyFilter(hash || "all");
+
+/* ---------- image buttons: swap on hover / keyboard focus ---------- */
+filterBtns.forEach(b => {
+  const img = b.querySelector("img");
+  const defaultSrc = img.dataset.default, hoverSrc = img.dataset.hover;
+  new Image().src = hoverSrc;   // preload so the swap is instant
+  img.addEventListener("mouseover", () => { img.src = hoverSrc; });
+  img.addEventListener("mouseout", () => { img.src = defaultSrc; });
+  b.addEventListener("focus", () => { if (b.matches(":focus-visible")) img.src = hoverSrc; });
+  b.addEventListener("blur", () => { img.src = defaultSrc; });
+});
+
+/* ---------- year, portrait ---------- */
+document.getElementById("year").textContent = new Date().getFullYear();
+document.getElementById("portrait").style.background = placeholderArt("portrait");
+</script>
+</body>
+</html>
