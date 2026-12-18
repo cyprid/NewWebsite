@@ -62,7 +62,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 <body>
 <div class="wrap">
   <div class="top">
-    <a href="index.html">← Back</a>
+    <a href="/index.html">← Back</a>
     <span>DEUTEROSTOME</span>
     <span class="muted" id="count"></span>
   </div>
@@ -83,7 +83,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
    For other filenames, replace `pages` with your own list:
      const pages = ["images/a.jpg", "images/b.jpg", ...];
    ========================================================= */
-const COUNT = 33, FOLDER = "images/deuterostome/", EXT = ".jpg", PAD = 2;
+const COUNT = 33, FOLDER = "/images/deuterostome/", EXT = ".jpg", PAD = 2;
 const pages = Array.from({ length: COUNT }, (_, i) => FOLDER + String(i + 1).padStart(PAD, "0") + EXT);
 
 const pageImg = document.getElementById("page");
